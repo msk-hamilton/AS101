@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>Ramen Journey</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a noodle-shop ticket rail. Header, then a horizontal timeline of 7 slots, then the tray of shuffled cards. */
+:root{
+  --bg:#f7f9f2; --surface:#ffffff; --ink:#1f2a17; --muted:#5d6b51; --line:#cfdcb9;
+  --matcha:#5e7f35; --matcha-deep:#3e5a26; --broth:#c9a227; --shoyu:#8a6b3d; --chili:#b3222a;
+  --ok:#2e7d32; --bad:#b3222a; --slot:#eef3e4;
+  --display:"Shippori Mincho", Georgia, "Times New Roman", serif;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141a10; --surface:#1d2617; --ink:#e8efdc; --muted:#a6b496; --line:#34442a;
+  --matcha:#9cc26a; --matcha-deep:#b6d68a; --broth:#e0bd4c; --shoyu:#c49a62; --chili:#e2595f;
+  --ok:#7fc785; --bad:#ef7a7f; --slot:#232f1b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141a10; --surface:#1d2617; --ink:#e8efdc; --muted:#a6b496; --line:#34442a;
+  --matcha:#9cc26a; --matcha-deep:#b6d68a; --broth:#e0bd4c; --shoyu:#c49a62; --chili:#e2595f;
+  --ok:#7fc785; --bad:#ef7a7f; --slot:#232f1b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 40px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0;color:var(--matcha-deep);text-wrap:balance}
+h1 small{display:block;font-family:var(--body);font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.steps{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-size:14px}
+.steps b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font:600 12px/1 var(--body);padding:6px 10px;border-radius:999px;color:#fff;border:0}
+.t-Migration{background:var(--matcha)} .t-Trade{background:var(--broth);color:#1f2a17}
+.t-Technology{background:var(--shoyu)} .t-Business{background:var(--chili)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .t-Migration,:root:not([data-theme="light"]) .t-Technology,:root:not([data-theme="light"]) .t-Business{color:#141a10}}
+:root[data-theme="dark"] .t-Migration,:root[data-theme="dark"] .t-Technology,:root[data-theme="dark"] .t-Business{color:#141a10}
+.rail-wrap{overflow-x:auto;padding-bottom:6px}
+.rail{display:grid;grid-template-columns:repeat(7,minmax(140px,1fr));gap:10px;position:relative;min-width:1030px}
+.rail::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;background:var(--line);z-index:0}
+.slot{position:relative;z-index:1;min-height:200px;border:2px dashed var(--line);border-radius:12px;background:var(--slot);display:flex;flex-direction:column;padding:8px;gap:6px;transition:border-color .15s}
+.slot .num{font-family:var(--display);font-weight:800;font-size:26px;color:var(--line);line-height:1}
+.slot.target{border-color:var(--matcha)}
+.slot.right{border:2px solid var(--ok)} .slot.wrong{border:2px solid var(--bad)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase;min-width:1030px}
+.tray{display:flex;flex-wrap:wrap;gap:10px;min-height:150px;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.tray.target{outline:2px solid var(--matcha)}
+.tray-label{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:-12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13.5px;line-height:1.35;cursor:grab;user-select:none;touch-action:manipulation;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tray .card{width:150px}
+.card.sel{outline:3px solid var(--matcha);outline-offset:1px}
+.card:focus-visible{outline:3px solid var(--broth)}
+.card .when{font-weight:700;color:var(--matcha-deep);font-size:12px}
+.picks{display:flex;flex-wrap:wrap;gap:4px}
+.pick{font:600 10.5px/1 var(--body);padding:5px 7px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.pick:focus-visible{outline:2px solid var(--broth)}
+.pick.on.t-Migration{background:var(--matcha);border-color:var(--matcha);color:#fff}
+.pick.on.t-Trade{background:var(--broth);border-color:var(--broth);color:#1f2a17}
+.pick.on.t-Technology{background:var(--shoyu);border-color:var(--shoyu);color:#fff}
+.pick.on.t-Business{background:var(--chili);border-color:var(--chili);color:#fff}
+.pick.tagbad{box-shadow:0 0 0 2px var(--bad)}
+.tray .picks{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.act{font:600 14px var(--body);padding:10px 16px;border-radius:10px;border:1px solid var(--matcha);background:var(--matcha);color:#fff;cursor:pointer}
+button.act.ghost{background:transparent;color:var(--matcha-deep)}
+button.act:focus-visible{outline:3px solid var(--broth);outline-offset:2px}
+.score{font-weight:600;color:var(--muted)} .score b{color:var(--ink);font-variant-numeric:tabular-nums}
+.hint{font-size:13px;color:var(--muted)}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.who label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.who input{font:500 15px var(--body);padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-width:0;width:220px;max-width:100%}
+.who input:focus-visible{outline:2px solid var(--matcha);outline-offset:1px}
+.result{border:2px solid var(--matcha);border-radius:14px;background:var(--surface);padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+.result .big{font-family:var(--display);font-weight:800;font-size:22px;color:var(--matcha-deep)}
+.result dl{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0}
+.result dt{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.result dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.shot{border-radius:12px;background:var(--slot);padding:12px 16px;font-size:14px}
+.shot ul{margin:6px 0 0;padding-left:18px}
+.locked .card{cursor:default}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><small>Week 11 · Japanese Ramen</small>Ramen Journey</h1>
+    <div class="legend" aria-label="Force tags">
+      <span class="tag t-Migration">Migration</span><span class="tag t-Trade">Trade</span><span class="tag t-Technology">Technology</span><span class="tag t-Business">Business</span>
+    </div>
+  </header>
+  <ol class="steps">
+    <li><b>1. Order.</b> Drag each card onto the timeline, oldest to newest. Or tap a card, then tap a slot.</li>
+    <li><b>2. Tag.</b> Pick the force that moved ramen forward on each card.</li>
+    <li><b>3. Check.</b> Then be ready to defend one tag.</li>
+  </ol>
+
+  <div class="who">
+    <label for="sname">Your name<input id="sname" autocomplete="name" placeholder="First and last name"></label>
+    <label for="sgroup">Breakout room<input id="sgroup" placeholder="Room number" style="width:140px"></label>
+  </div>
+
+  <div id="done" hidden>
+    <div class="result" id="result"></div>
+  </div>
+
+  <div class="rail-wrap">
+    <div class="ends"><span>Oldest</span><span>Newest</span></div>
+    <div class="rail" id="rail"></div>
+  </div>
+
+  <div class="tray-label">Event cards</div>
+  <div class="tray" id="tray" aria-label="Event cards to place"></div>
+
+  <div class="bar">
+    <button class="act" id="check">Check my timeline</button>
+    <button class="act" id="finish">I'm finished</button>
+    <button class="act ghost" id="keep" hidden>Keep working</button>
+    <button class="act ghost" id="reset">Shuffle and start over</button>
+    <span class="score" id="score" aria-live="polite"></span>
+  </div>
+  <div class="shot" id="shot" hidden>
+    <b>Now take a screenshot of the whole page</b> (your name, score, and timeline) and turn it in to the Ramen Journey assignment in Teams.
+    <ul>
+      <li>Windows: press <b>Windows + Shift + S</b>, then drag over the page.</li>
+      <li>Mac: press <b>Command + Shift + 4</b>, then drag over the page.</li>
+      <li>Chromebook: press <b>Ctrl + Shift + Show windows</b>.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const EV=[
+ {when:"1800s",text:"A Chinese wheat noodle dish reaches Japan, called shina soba (\"Chinese soba\")",force:"Migration"},
+ {when:"1945–1952",text:"During the U.S. occupation, American wheat helps ramen stalls spread after World War II",force:"Trade"},
+ {when:"1958",text:"Momofuku Ando invents instant chicken ramen by frying the noodles",force:"Technology"},
+ {when:"1970s",text:"Instant ramen reaches American stores",force:"Trade"},
+ {when:"1976",text:"A ramen shop opens in Los Angeles's Little Tokyo",force:"Business"},
+ {when:"2004",text:"Chef David Chang opens Momofuku Noodle Bar in New York, and food blogs spread the word",force:"Business"},
+ {when:"Today",text:"Japan has three ramen museums, and chefs invent ideas like the ramen burger",force:"Business"}];
+const FORCES=["Migration","Trade","Technology","Business"];
+const rail=document.getElementById('rail'),tray=document.getElementById('tray'),scoreEl=document.getElementById('score');
+let state,selected=null,revealed=false,checks=0,locked=false;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a.every((v,i)=>v===i))return shuffle(a);return a}
+function fresh(){state={slots:Array(7).fill(null),tray:shuffle([0,1,2,3,4,5,6]),tags:{}};selected=null;revealed=false;checks=0;scoreEl.textContent='';setLocked(false)}
+function cardEl(id){
+  const e=EV[id],d=document.createElement('div');d.className='card';d.tabIndex=0;d.draggable=true;d.dataset.id=id;
+  d.setAttribute('role','button');d.setAttribute('aria-label',e.text);
+  if(revealed){const w=document.createElement('div');w.className='when';w.textContent=e.when;d.append(w)}
+  const t=document.createElement('div');t.textContent=e.text;d.append(t);
+  const p=document.createElement('div');p.className='picks';
+  FORCES.forEach(f=>{const b=document.createElement('button');b.type='button';b.className='pick t-'+f+(state.tags[id]===f?' on':'');b.textContent=f;
+    b.setAttribute('aria-pressed',state.tags[id]===f);b.onclick=ev=>{ev.stopPropagation();if(locked)return;state.tags[id]=state.tags[id]===f?undefined:f;clearMarks();render()};p.append(b)});
+  d.append(p);
+  if(selected===id)d.classList.add('sel');
+  d.draggable=!locked;d.addEventListener('dragstart',ev=>{ev.dataTransfer.setData('text/plain',id);ev.dataTransfer.effectAllowed='move'});
+  d.onclick=()=>{if(locked)return;selected=selected===id?null:id;render()};
+  d.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();d.click()}};
+  return d}
+function place(id,slot){ // slot: index or 'tray'
+  const from=state.slots.indexOf(id);if(from>-1)state.slots[from]=null;state.tray=state.tray.filter(x=>x!==id);
+  if(slot==='tray'){state.tray.push(id)}else{const prev=state.slots[slot];if(prev!==null){if(from>-1)state.slots[from]=prev;else state.tray.push(prev)}state.slots[slot]=id}
+  selected=null;clearMarks();render()}
+function dropZone(el,target){
+  el.addEventListener('dragover',ev=>{ev.preventDefault();el.classList.add('target')});
+  el.addEventListener('dragleave',()=>el.classList.remove('target'));
+  el.addEventListener('drop',ev=>{ev.preventDefault();if(locked)return;el.classList.remove('target');const id=+ev.dataTransfer.getData('text/plain');if(!isNaN(id))place(id,target)});
+  el.addEventListener('click',ev=>{if(!locked&&selected!==null&&(ev.target===el||ev.target.classList.contains('num')))place(selected,target)})}
+let marks=null;function clearMarks(){marks=null}
+function render(){
+  rail.innerHTML='';
+  state.slots.forEach((id,i)=>{const s=document.createElement('div');s.className='slot';s.setAttribute('aria-label','Timeline slot '+(i+1));
+    const n=document.createElement('div');n.className='num';n.textContent=i+1;s.append(n);
+    if(id!==null)s.append(cardEl(id));
+    if(marks&&id!==null)s.classList.add(marks.order[i]?'right':'wrong');
+    dropZone(s,i);rail.append(s)});
+  tray.innerHTML='';state.tray.forEach(id=>tray.append(cardEl(id)));
+  if(marks)rail.querySelectorAll('.slot').forEach((s,i)=>{const id=state.slots[i];if(id!==null&&state.tags[id]&&!marks.tag[i]){const b=s.querySelector('.pick.on');if(b)b.classList.add('tagbad')}});
+}
+dropZone(tray,'tray');
+function scores(){return{placed:state.slots.filter(x=>x!==null).length,o:state.slots.filter((id,i)=>id===i).length,t:state.slots.filter(id=>id!==null&&state.tags[id]===EV[id].force).length}}
+document.getElementById('check').onclick=()=>{
+  if(locked)return;checks++;const{placed,o,t}=scores();
+  scoreEl.innerHTML=(placed<7?`${placed} of 7 cards placed. `:'')+`Correct order: <b>${o}/7</b> · Correct tags: <b>${t}/7</b>`+(o===7&&t===7?' · Perfect bowl!':' · Keep thinking, then check again.');};
+function setLocked(v){locked=v;document.querySelector('.wrap').classList.toggle('locked',v);document.getElementById('done').hidden=!v;document.getElementById('shot').hidden=!v;
+  document.getElementById('keep').hidden=!v;document.getElementById('finish').hidden=v;document.getElementById('check').hidden=v;
+  ['sname','sgroup'].forEach(i=>document.getElementById(i).readOnly=v)}
+document.getElementById('finish').onclick=()=>{
+  const name=document.getElementById('sname').value.trim(),{placed,o,t}=scores();
+  if(!name){scoreEl.textContent='Type your name first, so your teacher knows whose screenshot this is.';document.getElementById('sname').focus();return}
+  if(placed<7){scoreEl.textContent=`Place all 7 cards on the timeline first (${placed} of 7 placed).`;return}
+  if(state.slots.some(id=>!state.tags[id])){scoreEl.textContent='Pick a force tag for every card first.';return}
+  const r=document.getElementById('result');r.innerHTML='';
+  const big=document.createElement('div');big.className='big';big.textContent=name;r.append(big);
+  const dl=document.createElement('dl');const room=document.getElementById('sgroup').value.trim();
+  [['Room',room||'Not given'],['Correct order',o+'/7'],['Correct tags',t+'/7'],['Checks used',String(checks)],['Finished',new Date().toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})]].forEach(([k,v])=>{const w=document.createElement('div');const a=document.createElement('dt');a.textContent=k;const b=document.createElement('dd');b.textContent=v;w.append(a,b);dl.append(w)});
+  r.append(dl);selected=null;scoreEl.textContent='';setLocked(true);render();window.scrollTo({top:0,behavior:'smooth'})};
+document.getElementById('keep').onclick=()=>{setLocked(false);render()};
+document.getElementById('reset').onclick=()=>{fresh();render()};
+fresh();render();
+</script>
+
+</body></html>
